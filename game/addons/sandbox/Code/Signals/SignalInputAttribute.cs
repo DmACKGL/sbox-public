@@ -34,6 +34,30 @@ public class SignalInputAttribute : Attribute
 public static class SignalInput
 {
 	/// <summary>
+	/// Whether anything is wired into this input. Unwired inputs keep their default value, so this tells them apart from a wire sending zero.
+	/// </summary>
+	public static bool IsConnected( Component target, string inputId )
+	{
+		return !string.IsNullOrEmpty( inputId ) && SignalSystem.GetConnectedInputIds( target ).Contains( inputId );
+	}
+
+	/// <summary>
+	/// The ids of the component's wired inputs. Walks the whole contraption, so check several inputs with one call.
+	/// </summary>
+	public static IReadOnlySet<string> GetConnectedInputs( Component target )
+	{
+		return SignalSystem.GetConnectedInputIds( target );
+	}
+
+	/// <summary>
+	/// The ids of the component's inputs, in declaration order.
+	/// </summary>
+	public static IReadOnlyList<string> GetIds( Component component )
+	{
+		return SignalSystem.GetInputs( component ).Select( x => x.Id ).ToList();
+	}
+
+	/// <summary>
 	/// Reads the on/off state of a signal.
 	/// </summary>
 	public sealed class BoolAttribute : SignalInputAttribute

@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 /// <summary>
 /// An output port that players can wire to inputs on other entities. Call whichever
 /// <c>Emit</c> overload matches what you have — the receiving end converts as needed.
@@ -17,6 +19,27 @@ public sealed partial class SignalOutput
 
 	private bool _lastDown;
 	private float _lastAnalog;
+
+	/// <summary>
+	/// Whether the last emit was on. Only kept on the host, and a pulse is back off by the time it returns.
+	/// </summary>
+	[JsonIgnore, Hide]
+	public bool LastDown => _lastDown;
+
+	/// <summary>
+	/// The number the last emit sent. Only kept on the host, and a pulse is back to 0 by the time it returns.
+	/// </summary>
+	[JsonIgnore, Hide]
+	public float LastAnalog => _lastAnalog;
+
+	/// <summary>
+	/// The ids of the component's outputs, in declaration order. A component marked with <see cref="SignalOutputAttribute"/>
+	/// lists its own reference output first, as "$component".
+	/// </summary>
+	public static IReadOnlyList<string> GetIds( Component component )
+	{
+		return SignalSystem.GetOutputs( component ).Select( x => x.Id ).ToList();
+	}
 
 	internal SignalEvent CurrentState( Component source ) => new( _lastAnalog, _lastDown, false, false, SignalSystem.InstigatorFor( source ) );
 

@@ -443,6 +443,49 @@ internal sealed partial class SignalSystem
 	}
 
 	/// <summary>
+	/// Inputs with a signal wire, a component reference or a presence wire going into them.
+	/// </summary>
+	internal static HashSet<string> GetConnectedInputIds( Component target )
+	{
+		var result = new HashSet<string>( StringComparer.OrdinalIgnoreCase );
+		if ( !target.IsValid() ) return result;
+
+		void Add( string inputId )
+		{
+			if ( !string.IsNullOrEmpty( inputId ) && TryFindInput( target, inputId, out var input ) )
+				result.Add( input.Id );
+		}
+
+		// Component inputs store their source on the target.
+		foreach ( var input in GetInputPorts( target ) )
+		{
+			if ( input.ComponentType is not null && input.Binding.Property?.GetValue( target ) is Component source && source.IsValid() )
+				result.Add( input.Id );
+		}
+
+		// Component outputs wired to bool inputs only exist as stamped links.
+		foreach ( var link in target.GameObject.Root.GetComponentsInChildren<ManualLink>( true ) )
+		{
+			if ( link.HasWire && link.IsComponentWire && link.SignalTarget == target && link.SignalSource.IsValid() )
+				Add( link.SignalInputId );
+		}
+
+		// Signal outputs store their destinations on the source.
+		foreach ( var output in GetContraptionOutputs( target.GameObject ) )
+		{
+			if ( output.Port?.Connections is not { } connections ) continue;
+
+			foreach ( var connection in connections )
+			{
+				if ( connection is not null && connection.Target == target )
+					Add( connection.Input );
+			}
+		}
+
+		return result;
+	}
+
+	/// <summary>
 	/// Destroy the stamped ManualLink pairs carrying wires into this input.
 	/// </summary>
 	private static void DestroyStampedWires( Component target, string inputId )

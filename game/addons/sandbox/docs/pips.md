@@ -18,6 +18,18 @@ The white glyph shows what a socket sends or reads. A bolt means a one-shot puls
 
 Use `[SignalOutput]` for a pulse, `[SignalOutput.Bool]` for an on/off state and `[SignalOutput.Analog]` for a number. Plain `[SignalInput]` methods and properties get their glyph from their signature. Use `[SignalInput.Bool]` or `[SignalInput.Analog]` on a `SignalEvent` handler to identify the value it uses.
 
+## Inspect ports and wires from code
+
+`SignalInput.GetIds( component )` and `SignalOutput.GetIds( component )` list a component's port ids in declaration order. A component marked `[SignalOutput]` on its class lists its own reference output as `$component`.
+
+An input with no wire keeps its default value, so it reads the same as a wire sending zero or off. A component with optional inputs, like a gate that multiplies whatever is plugged into it, can ask which inputs are wired with `SignalInput.IsConnected( this, nameof( B ) )`. To check several inputs, call `SignalInput.GetConnectedInputs( this )` once and look the ids up in the set. It walks the contraption, so cache the result instead of calling it every tick.
+
+`SignalWire.GetAll( gameObject )` lists every wire going into or out of the object's root, with both ends and their port ids.
+
+These count signal wires, components held by component inputs and components wired to bool inputs. They read the wiring stored on the components, so on a client they only see what has been replicated to it.
+
+On the host, `SignalOutput.LastDown` and `LastAnalog` hold the last value an output emitted. A pulse is already back to off by the time `Emit` returns.
+
 ## Add a MidPip to a signal wire
 
 Click a white dot on a signal wire and choose a MidPip from the list. The new MidPip is selected immediately, with an insertion dot on either side. Click an existing MidPip to select it, or right-click it to remove it. MidPips run in order from the output to the input.
