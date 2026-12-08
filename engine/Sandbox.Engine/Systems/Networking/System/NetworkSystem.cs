@@ -51,7 +51,7 @@ internal partial class NetworkSystem
 	{
 		DebugName = debugName;
 		TypeLibrary = library;
-		IsDeveloperHost = Application.IsEditor;
+		IsDeveloperHost = Application.IsEditor || Application.GamePackage is LocalPackage { Project.IsServerProject: true };
 		ConnectionInfo = new( this );
 
 		log = new( $"NetworkSystem/{debugName}" );
